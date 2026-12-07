@@ -49,6 +49,12 @@ local SKIP_FILETYPES = { gitcommit = true, gitrebase = true, jj = true }
 
 local function has_saveable_buffer()
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    -- An oil directory view (buftype=acwrite, unlisted) is worth saving on its
+    -- own: the session restores it via `edit <dir>`. Without this, an nvim that
+    -- only has oil open (e.g. `nvim .`) would never save a session.
+    if vim.bo[buf].filetype == 'oil' then
+      return true
+    end
     if vim.bo[buf].buftype == ''
       and not SKIP_FILETYPES[vim.bo[buf].filetype]
       and vim.api.nvim_buf_get_name(buf) ~= '' then
@@ -63,3 +69,14 @@ vim.fn.timer_start(30000, function()
     pcall(persistence.save)
   end
 end, { ['repeat'] = -1 })
+
+-- persistence's own VimLeavePre save skips oil (its filter requires a file
+-- buffer), so also save on exit whenever has_saveable_buffer() is true — covers
+-- an oil-only nvim (e.g. `nvim .`) quit before the 30s timer fires.
+vim.api.nvim_create_autocmd('VimLeavePre', {
+  callback = function()
+    if has_saveable_buffer() then
+      pcall(persistence.save)
+    end
+  end,
+})
