@@ -17,6 +17,12 @@ vim.opt.sessionoptions = { 'buffers', 'curdir', 'folds', 'tabpages', 'winsize' }
 
 local persistence = require('persistence')
 
+-- Several nvim can start at once (the sway session restore opens one per terminal);
+-- persistence.setup()'s mkdir of its session dir then races and a loser throws E739
+-- "file already exists", aborting the rest of init. Pre-create it ourselves (pcall
+-- tolerates a concurrent winner) so setup() always finds it present.
+pcall(vim.fn.mkdir, vim.fn.stdpath('state') .. '/sessions', 'p')
+
 -- Defaults: sessions are keyed per cwd + git branch and saved on VimLeavePre.
 persistence.setup()
 
