@@ -75,6 +75,7 @@ let
         lsp = with vimPlugins; [ lazydev-nvim nvim-lspconfig ];
         obsidian = with vimPlugins; [ obsidian-nvim ];
         pairs = with vimPlugins; [ mini-pairs ];
+        persistence = with vimPlugins; [ persistence-nvim ];
         preview = with vimPlugins; [ render-markdown-nvim ];
         snippets = with vimPlugins; [ mini-snippets ];
         textObjects = with vimPlugins; [ mini-ai ];
