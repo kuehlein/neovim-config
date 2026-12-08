@@ -8,6 +8,7 @@ This document describes the plugins made specifically for this configuration.
 - [Marks](#marks) - Increase usability of marks
 - [Terminal](#terminal) - Convenient shortcut for terminal
 - [Notepad](#notepad) - Convenient shortcut for notepad
+- [Input Method](#input-method) - fcitx5 follows Vim modes
 
 ---
 
@@ -42,3 +43,14 @@ Opens a persistent, per-workspace markdown scratch notepad in a floating window.
   - The dialogue allows the user to type the name and file extension of the new file.
   - `<Enter>` - Saves the new file.
   - `<Esc>` / `q` - Exits the save dialogue.
+
+---
+
+## Input Method
+
+Keeps fcitx5 (pinyin / hangul) out of Normal mode, where it would compose keystrokes instead of running commands (`lua/ime.lua`).
+
+- Leaving Insert mode (`<Esc>`, `<C-c>`, `<C-o>`) switches to the base layout. Entering Insert mode again restores the input method if it was on when you left.
+- The command line and Terminal mode keep whatever you toggle by hand, but leaving them also switches to the base layout. A `/` search or a terminal prompt typed in CJK won't leave Normal mode composing.
+- Starting Neovim, resuming it with `fg`, and focusing its window also switch to the base layout.
+- Does nothing when `fcitx5-remote` isn't installed, outside a graphical session, or over SSH.

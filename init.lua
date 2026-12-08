@@ -8,6 +8,7 @@ require('options')          -- Set Vim options
 require('overwrite')        -- Expand behavior of existing Vim motions
 require('terminal').setup() -- Floating persistent terminal
 require('theme')            -- Gruvbox, Lualine and highlight group overrides
+require('ime')              -- fcitx5: base layout in Normal mode, CJK in Insert
 
 -- Configuration for plugins
 require('config.claude')
