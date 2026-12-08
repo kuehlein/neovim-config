@@ -123,13 +123,29 @@ vim.api.nvim_create_autocmd('ModeChanged', {
   end,
 })
 
--- Arriving with the method already on -- from the shell Neovim was started or
--- `fg`-ed from, or from another tab of the terminal -- would leave Normal mode
--- composing.
-vim.api.nvim_create_autocmd({ 'VimEnter', 'VimResume', 'FocusGained' }, {
+-- Starting or resuming (`fg`): arriving with the method on -- from the shell
+-- Neovim was started or `fg`-ed from, or another terminal tab -- would leave
+-- Normal mode composing. Drop it, but DON'T remember it: Neovim usually opens to
+-- edit code, not to pick up the shell's Chinese.
+vim.api.nvim_create_autocmd({ 'VimEnter', 'VimResume' }, {
   group = group,
   callback = function()
     if kind(vim.api.nvim_get_mode().mode) == 'normal' and is_active() then
+      call('-c')
+    end
+  end,
+})
+
+-- Regaining focus: the method may have been switched on while Neovim was
+-- unfocused and in Normal mode -- picking a language from the taskbar unfocuses
+-- Neovim, and Normal mode is where you usually are when you do. Drop it so
+-- Normal mode stays clean, but REMEMBER it, so going into Insert restores what
+-- you just picked.
+vim.api.nvim_create_autocmd('FocusGained', {
+  group = group,
+  callback = function()
+    if kind(vim.api.nvim_get_mode().mode) == 'normal' and is_active() then
+      was_active = true
       call('-c')
     end
   end,
